@@ -1,6 +1,6 @@
 # Portfolio Website
 
-This is the source code for my personal portfolio website. The site showcases my projects, skills, education and experience as a Full Stack Python Developer. It features a modern design with a mobile-responsive layout, dynamic UI elements, and clean navigation. The project is built using HTML, CSS, and JavaScript.
+My portfolio covers my work as a software engineer building Python backends, AI gateways and multilingual chatbots. Open `index.html` in a browser to preview it locally. No build step is required.
 
 ## Table of Contents
 - [Demo](#demo)
@@ -21,17 +21,10 @@ You can check out the live demo of my portfolio here: [Live Demo Link](https://p
 - **Contact Form**: Integrated contact form for direct communication.
 
 ## Technologies Used
-- **Frontend**: 
-  - HTML5
-  - CSS3 (with custom styling and Bootstrap)
-  - JavaScript (AJAX for dynamic content updates)
-  - Font Awesome (for icons)
-  
-- **Version Control**:
-  - Git & GitHub
-  
-- **Deployment**:
-  - Deployed on [platform of choice, e.g., GitHub Pages, Netlify]
+- HTML, CSS and JavaScript
+- EmailJS for contact form delivery
+- Locally hosted [Newsreader](fonts/newsreader-OFL.txt) and [DM Sans](fonts/dm-sans-OFL.txt) fonts
+- [Devicon](images/icons/devicon-LICENSE.txt) for technology and social icons
 
 ## License
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
@@ -42,7 +35,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 For any inquiries or support, please reach out to:
 - **Name**: Abhishek Singh
-- **Email**: sabhisheksingh343204@gmail.com
+- **Email**: sabhisheksingh343104@gmail.com
 - **LinkedIn**: [My LinkedIn Profile](https://www.linkedin.com/in/abhishek-singh-bba2662a9)
 
 - - -

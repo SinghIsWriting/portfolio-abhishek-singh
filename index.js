@@ -1,109 +1,80 @@
-// Initialize AOS (Animate On Scroll)
-document.addEventListener("DOMContentLoaded", () => {
-  AOS.init({
-    duration: 1000,
-    once: true,
-    offset: 100,
-  });
+const menu = document.getElementById("hamburger");
+const header = document.querySelector("header");
+const links = header.querySelectorAll('a[href^="#"]:not(.logo)');
+const sections = Array.from(links, (link) => document.querySelector(link.hash));
+let activeLink = header.querySelector("[aria-current]");
 
-  // Smooth scrolling for navigation links
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", function (e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute("href"));
-      if (target) {
-        target.scrollIntoView({
-          behavior: "smooth",
-        });
-      }
-    });
-  });
+menu.hidden = false;
 
-  const hamburger = document.getElementById("hamburger");
-  const nav = document.getElementById("nav-links");
+function closeMenu() {
+  menu.setAttribute("aria-expanded", "false");
+}
 
-  hamburger.addEventListener("click", () => {
-    nav.classList.toggle("show");
-  });
+menu.addEventListener("click", () => {
+  menu.setAttribute("aria-expanded", menu.getAttribute("aria-expanded") !== "true");
+});
 
-  // Active navigation link highlighting
-  const sections = document.querySelectorAll("section");
-  const navLinks = document.querySelectorAll(".nav-links a");
+document.addEventListener("click", (event) => {
+  if (!menu.contains(event.target)) closeMenu();
+});
 
-  navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
-      nav.classList.remove("show");
-    });
-  });
+header.addEventListener("focusout", (event) => {
+  if (!header.contains(event.relatedTarget)) closeMenu();
+});
 
-  window.addEventListener("scroll", () => {
-    let current = "";
-    sections.forEach((section) => {
-      const sectionTop = section.offsetTop;
-      const sectionHeight = section.clientHeight;
-      if (scrollY >= sectionTop - 200) {
-        current = section.getAttribute("id");
-      }
-    });
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+    closeMenu();
+    menu.focus();
+  }
+});
 
-    navLinks.forEach((link) => {
-      link.classList.remove("active");
-      if (link.getAttribute("href").slice(1) === current) {
-        link.classList.add("active");
-      }
-    });
-  });
+function updateNavigation() {
+  const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const offset = header.offsetHeight + 70;
+  const current = atEnd ? sections.length - 1 :
+    sections.findLastIndex((section) => section.getBoundingClientRect().top <= offset);
+  if (links[current] === activeLink) return;
+  activeLink.removeAttribute("aria-current");
+  activeLink = links[Math.max(current, 0)];
+  activeLink.setAttribute("aria-current", "location");
+}
 
-  // Navbar scroll effect
-  const navbar = document.getElementById("navbar");
-  let lastScroll = 0;
+window.addEventListener("scroll", updateNavigation, { passive: true });
+window.addEventListener("resize", () => {
+  closeMenu();
+  updateNavigation();
+});
+updateNavigation();
 
-  window.addEventListener("scroll", () => {
-    const currentScroll = window.pageYOffset;
+const form = document.getElementById("contact-form");
+const statusMessage = document.getElementById("form-status");
+const submit = form.querySelector("button");
 
-    if (currentScroll <= 0) {
-      navbar.style.transform = "translateY(0)";
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (submit.disabled) return;
+
+  for (const field of form.querySelectorAll("[required]")) {
+    if (!field.value.trim()) {
+      field.value = "";
+      field.reportValidity();
       return;
     }
+  }
 
-    if (currentScroll > lastScroll) {
-      // Scrolling down
-      navbar.style.transform = "translateY(-100%)";
-    } else {
-      // Scrolling up
-      navbar.style.transform = "translateY(0)";
-    }
-    lastScroll = currentScroll;
-  });
-
-  //contact section
-  const form = document.querySelector("form");
-
-  (function () {
-    // https://dashboard.emailjs.com/admin/account
-    emailjs.init({
+  submit.disabled = true;
+  statusMessage.textContent = "Sending…";
+  try {
+    await window.emailjs.sendForm("service_r4t9m6c", "template_0jswlwb", form, {
       publicKey: "8CptoMN61Q6GKtlqC",
     });
-  })();
-
-  window.onload = function () {
-    document
-      .getElementById("contact-form")
-      .addEventListener("submit", function (event) {
-        event.preventDefault();
-        // these IDs from the previous steps
-        emailjs.sendForm("service_r4t9m6c", "template_0jswlwb", this).then(
-          () => {
-            form.reset();
-            console.log("SUCCESS!");
-            alert("Your message successfully send!");
-          },
-          (error) => {
-            console.log("FAILED...", error);
-            alert("Something went wrong!");
-          }
-        );
-      });
-  };
-
+    form.reset();
+    statusMessage.textContent = "Message sent. Thanks for getting in touch!";
+  } catch {
+    statusMessage.textContent = "Couldn’t send your message. Please try again or email me directly.";
+  } finally {
+    submit.disabled = false;
+  }
 });
+form.hidden = false;
